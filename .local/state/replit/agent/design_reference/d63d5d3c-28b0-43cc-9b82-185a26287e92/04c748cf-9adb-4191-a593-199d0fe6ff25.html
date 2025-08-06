@@ -1,0 +1,482 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Buddy - Chat with PDFs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-slow': 'bounce 2s infinite',
+                        'typing': 'typing 1.5s infinite'
+                    },
+                    keyframes: {
+                        typing: {
+                            '0%, 60%': { opacity: '1' },
+                            '30%': { opacity: '0.4' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+</head>
+<body class="bg-gray-50 font-inter">
+
+    <!-- @COMPONENT: App [main application container] -->
+    <div id="app" class="min-h-screen">
+        
+        <!-- @COMPONENT: Header [navigation bar] -->
+        <header class="bg-white shadow-sm border-b border-gray-200">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-brain text-white text-sm"></i>
+                        </div>
+                        <h1 class="text-xl font-semibold text-gray-900">AI Study Buddy</h1>
+                    </div>
+                    <nav class="hidden md:flex items-center space-x-6">
+                        <button class="text-gray-600 hover:text-gray-900 transition-colors">Features</button>
+                        <button class="text-gray-600 hover:text-gray-900 transition-colors">About</button>
+                        <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg transition-colors">Get Started</button>
+                    </nav>
+                    <button class="md:hidden p-2">
+                        <i class="fas fa-bars text-gray-600"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+        <!-- @END_COMPONENT: Header -->
+
+        <!-- @STATE: currentView:string = 'welcome' -->
+        <!-- @STATE: uploadedFile:object = null -->
+        <!-- @STATE: summary:string = '' -->
+        <!-- @STATE: chatMessages:array = [] -->
+        <!-- @STATE: isLoading:boolean = false -->
+
+        <!-- Welcome View -->
+        <div id="welcome-view" class="block">
+            <!-- @COMPONENT: Welcome [landing page hero section] -->
+            <section class="relative bg-gradient-to-br from-indigo-50 via-white to-purple-50 py-20">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center">
+                        <h1 class="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
+                            Chat with Your
+                            <span class="bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+                                Study Materials
+                            </span>
+                        </h1>
+                        <p class="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+                            Upload your PDFs, textbooks, and notes. Get instant summaries and ask questions to enhance your learning with AI-powered insights.
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <button data-event="click:showUpload" class="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-lg font-medium transition-colors flex items-center justify-center space-x-2">
+                                <i class="fas fa-upload"></i>
+                                <span>Upload Your First PDF</span>
+                            </button>
+                            <button class="border border-gray-300 hover:border-gray-400 text-gray-700 px-8 py-3 rounded-lg font-medium transition-colors">
+                                Watch Demo
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Feature Cards -->
+                    <div class="grid md:grid-cols-3 gap-8 mt-20">
+                        <div class="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow">
+                            <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-4">
+                                <i class="fas fa-file-pdf text-indigo-600 text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-3">Smart PDF Processing</h3>
+                            <p class="text-gray-600">Upload any PDF and get instant text extraction with intelligent content analysis and organization.</p>
+                        </div>
+                        <div class="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow">
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+                                <i class="fas fa-compress-alt text-purple-600 text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-3">AI Summarization</h3>
+                            <p class="text-gray-600">Get comprehensive summaries that highlight key concepts, important points, and main ideas.</p>
+                        </div>
+                        <div class="bg-white rounded-xl p-6 shadow-lg hover:shadow-xl transition-shadow">
+                            <div class="w-12 h-12 bg-cyan-100 rounded-lg flex items-center justify-center mb-4">
+                                <i class="fas fa-comments text-cyan-600 text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-3">Interactive Q&A</h3>
+                            <p class="text-gray-600">Ask questions about your materials and get contextual answers powered by advanced AI.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- @END_COMPONENT: Welcome -->
+        </div>
+
+        <!-- Upload View -->
+        <div id="upload-view" class="hidden">
+            <!-- @COMPONENT: UploadForm [file upload interface] -->
+            <section class="py-12">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-8">
+                        <h2 class="text-3xl font-bold text-gray-900 mb-4">Upload Your Study Material</h2>
+                        <p class="text-gray-600">Choose a PDF file to get started with AI-powered analysis</p>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-lg p-8">
+                        <!-- File Upload Area -->
+                        <div class="border-2 border-dashed border-gray-300 hover:border-indigo-400 rounded-lg p-12 text-center transition-colors">
+                            <div class="space-y-4">
+                                <div class="w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center mx-auto">
+                                    <i class="fas fa-cloud-upload-alt text-indigo-600 text-2xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-lg font-medium text-gray-900">Drop your PDF here</p>
+                                    <p class="text-gray-600">or click to browse your files</p>
+                                </div>
+                                <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg transition-colors">
+                                    Choose File
+                                </button>
+                                <p class="text-sm text-gray-500">Supports PDF files up to 10MB</p>
+                            </div>
+                        </div>
+
+                        <!-- File Info (shown after selection) -->
+                        <div class="hidden mt-6 p-4 bg-gray-50 rounded-lg" id="file-info">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-file-pdf text-red-500 text-xl"></i>
+                                    <div>
+                                        <p class="font-medium text-gray-900" data-bind="file.name">Advanced Machine Learning.pdf</p>
+                                        <p class="text-sm text-gray-600" data-bind="file.size">2.4 MB</p>
+                                    </div>
+                                </div>
+                                <button class="text-gray-400 hover:text-gray-600">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Upload Button -->
+                        <div class="mt-8 text-center">
+                            <button data-event="click:processUpload" class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 text-white px-8 py-3 rounded-lg font-medium transition-colors disabled:cursor-not-allowed">
+                                Process PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Processing State -->
+                    <div class="hidden mt-8 bg-white rounded-xl shadow-lg p-8" id="processing-state">
+                        <div class="text-center">
+                            <div class="w-16 h-16 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <i class="fas fa-cog fa-spin text-indigo-600 text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-900 mb-2">Processing Your PDF</h3>
+                            <p class="text-gray-600 mb-6">Extracting text and generating summary...</p>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-indigo-600 h-2 rounded-full animate-pulse" style="width: 65%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- @END_COMPONENT: UploadForm -->
+        </div>
+
+        <!-- Summary View -->
+        <div id="summary-view" class="hidden">
+            <!-- @COMPONENT: Summary [content overview and analysis] -->
+            <section class="py-12">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid lg:grid-cols-2 gap-8">
+                        <!-- Document Info -->
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-xl font-semibold text-gray-900 mb-4">Document Overview</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-file-pdf text-red-500 text-2xl"></i>
+                                    <div>
+                                        <p class="font-medium text-gray-900" data-bind="document.name">Advanced Machine Learning.pdf</p>
+                                        <p class="text-sm text-gray-600">124 pages • 2.4 MB</p>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4 pt-4">
+                                    <div class="bg-indigo-50 rounded-lg p-4 text-center">
+                                        <p class="text-2xl font-bold text-indigo-600" data-bind="stats.wordCount">25,847</p>
+                                        <p class="text-sm text-gray-600">Words</p>
+                                    </div>
+                                    <div class="bg-purple-50 rounded-lg p-4 text-center">
+                                        <p class="text-2xl font-bold text-purple-600" data-bind="stats.readTime">86</p>
+                                        <p class="text-sm text-gray-600">Min Read</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Key Topics -->
+                        <div class="bg-white rounded-xl shadow-lg p-6">
+                            <h3 class="text-xl font-semibold text-gray-900 mb-4">Key Topics</h3>
+                            <div class="flex flex-wrap gap-2">
+                                <!-- @MAP: topics.map(topic => ( -->
+                                <span class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-sm" data-mock="true">Neural Networks</span>
+                                <span class="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-sm" data-mock="true">Deep Learning</span>
+                                <span class="bg-cyan-100 text-cyan-700 px-3 py-1 rounded-full text-sm" data-mock="true">Supervised Learning</span>
+                                <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm" data-mock="true">Reinforcement Learning</span>
+                                <span class="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-sm" data-mock="true">Feature Engineering</span>
+                                <span class="bg-pink-100 text-pink-700 px-3 py-1 rounded-full text-sm" data-mock="true">Model Evaluation</span>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Summary -->
+                    <div class="mt-8 bg-white rounded-xl shadow-lg p-8">
+                        <div class="flex items-center space-x-3 mb-6">
+                            <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-brain text-white text-sm"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold text-gray-900">AI-Generated Summary</h3>
+                        </div>
+                        
+                        <div class="prose max-w-none text-gray-700" data-bind="summary.content" data-mock="true">
+                            <p class="mb-4">This comprehensive guide covers advanced machine learning concepts and techniques. The document begins with an introduction to neural networks, explaining the fundamental building blocks including neurons, activation functions, and network architectures.</p>
+                            
+                            <p class="mb-4">Key chapters focus on deep learning methodologies, including convolutional neural networks (CNNs) for image processing, recurrent neural networks (RNNs) for sequence data, and transformer architectures for natural language processing tasks.</p>
+                            
+                            <p class="mb-4">The text extensively covers supervised learning algorithms such as decision trees, random forests, support vector machines, and ensemble methods. It also delves into unsupervised learning techniques including clustering algorithms, dimensionality reduction, and anomaly detection.</p>
+                            
+                            <p>Advanced topics include reinforcement learning, transfer learning, and model optimization techniques. The guide concludes with practical considerations for model deployment, monitoring, and maintenance in production environments.</p>
+                        </div>
+
+                        <div class="mt-6 flex justify-center">
+                            <button data-event="click:startChat" class="bg-indigo-600 hover:bg-indigo-700 text-white px-8 py-3 rounded-lg font-medium transition-colors flex items-center space-x-2">
+                                <i class="fas fa-comments"></i>
+                                <span>Start Chatting</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- @END_COMPONENT: Summary -->
+        </div>
+
+        <!-- Chat View -->
+        <div id="chat-view" class="hidden">
+            <!-- @COMPONENT: Chat [interactive Q&A interface] -->
+            <section class="h-screen flex flex-col bg-gray-50">
+                <!-- Chat Header -->
+                <div class="bg-white border-b border-gray-200 px-4 py-4">
+                    <div class="max-w-4xl mx-auto flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <button data-event="click:backToSummary" class="text-gray-500 hover:text-gray-700">
+                                <i class="fas fa-arrow-left"></i>
+                            </button>
+                            <div>
+                                <h3 class="font-semibold text-gray-900" data-bind="document.name">Advanced Machine Learning.pdf</h3>
+                                <p class="text-sm text-gray-600">Ask questions about your document</p>
+                            </div>
+                        </div>
+                        <button data-event="click:uploadNewFile" class="text-indigo-600 hover:text-indigo-700 text-sm font-medium">
+                            Upload New File
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat Messages -->
+                <div class="flex-1 overflow-y-auto">
+                    <div class="max-w-4xl mx-auto px-4 py-6 space-y-6">
+                        
+                        <!-- Welcome Message -->
+                        <div class="flex items-start space-x-3">
+                            <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
+                                <i class="fas fa-brain text-white text-sm"></i>
+                            </div>
+                            <div class="bg-white rounded-lg rounded-tl-none shadow-sm p-4 max-w-md">
+                                <p class="text-gray-700">Hi! I've analyzed your document about Advanced Machine Learning. Feel free to ask me any questions about the content!</p>
+                            </div>
+                        </div>
+
+                        <!-- @MAP: messages.map(message => ( -->
+                        <!-- User Message -->
+                        <div class="flex items-start space-x-3 flex-row-reverse space-x-reverse" data-mock="true">
+                            <div class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
+                                <i class="fas fa-user text-gray-600 text-sm"></i>
+                            </div>
+                            <div class="bg-indigo-600 text-white rounded-lg rounded-tr-none shadow-sm p-4 max-w-md">
+                                <p data-bind="message.text">What are the main differences between supervised and unsupervised learning?</p>
+                            </div>
+                        </div>
+
+                        <!-- AI Response -->
+                        <div class="flex items-start space-x-3" data-mock="true">
+                            <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
+                                <i class="fas fa-brain text-white text-sm"></i>
+                            </div>
+                            <div class="bg-white rounded-lg rounded-tl-none shadow-sm p-4 max-w-2xl">
+                                <p class="text-gray-700" data-bind="message.text">Based on your document, here are the key differences between supervised and unsupervised learning:</p>
+                                <div class="mt-3 space-y-2 text-gray-700">
+                                    <p><strong>Supervised Learning:</strong></p>
+                                    <ul class="list-disc list-inside ml-4 space-y-1">
+                                        <li>Uses labeled training data</li>
+                                        <li>Goal is to predict outcomes for new data</li>
+                                        <li>Examples: classification, regression</li>
+                                        <li>Performance can be measured against known correct answers</li>
+                                    </ul>
+                                    <p><strong>Unsupervised Learning:</strong></p>
+                                    <ul class="list-disc list-inside ml-4 space-y-1">
+                                        <li>Works with unlabeled data</li>
+                                        <li>Discovers hidden patterns or structures</li>
+                                        <li>Examples: clustering, dimensionality reduction</li>
+                                        <li>Success is harder to measure objectively</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Typing Indicator (shown when AI is responding) -->
+                        <div class="hidden flex items-start space-x-3" id="typing-indicator">
+                            <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
+                                <i class="fas fa-brain text-white text-sm"></i>
+                            </div>
+                            <div class="bg-white rounded-lg rounded-tl-none shadow-sm p-4">
+                                <div class="flex items-center space-x-2">
+                                    <div class="flex space-x-1">
+                                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 0ms"></div>
+                                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 150ms"></div>
+                                        <div class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay: 300ms"></div>
+                                    </div>
+                                    <span class="text-gray-500 text-sm">AI is thinking...</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+
+                    </div>
+                </div>
+
+                <!-- Chat Input -->
+                <div class="bg-white border-t border-gray-200 px-4 py-4">
+                    <div class="max-w-4xl mx-auto">
+                        <div class="flex items-end space-x-3">
+                            <div class="flex-1">
+                                <textarea 
+                                    data-bind="chatInput"
+                                    placeholder="Ask a question about your document..."
+                                    class="w-full p-3 border border-gray-300 rounded-lg resize-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+                                    rows="1"
+                                    data-implementation="Auto-resize textarea based on content"
+                                ></textarea>
+                            </div>
+                            <button 
+                                data-event="click:sendMessage"
+                                class="bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 text-white p-3 rounded-lg transition-colors disabled:cursor-not-allowed"
+                                data-implementation="Disable when input is empty or loading"
+                            >
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                        <div class="mt-2 flex items-center justify-between text-sm text-gray-500">
+                            <p>Press Shift+Enter for new line</p>
+                            <p data-bind="inputLength">0/500 characters</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- @END_COMPONENT: Chat -->
+        </div>
+
+    </div>
+    <!-- @END_COMPONENT: App -->
+
+    <!-- @FUNCTIONALITY: View management, file upload handling, chat functionality -->
+    <script>
+        (function() {
+            // TODO: Implement React component state management
+            // TODO: Integrate with backend API endpoints
+            // TODO: Add file upload validation and processing
+            // TODO: Implement WebSocket connection for real-time chat
+            // TODO: Add proper error handling and user feedback
+            
+            // Mock view switching functionality for demonstration
+            let currentView = 'welcome';
+            
+            function showView(viewName) {
+                const views = ['welcome', 'upload', 'summary', 'chat'];
+                views.forEach(view => {
+                    const element = document.getElementById(`${view}-view`);
+                    if (element) {
+                        element.classList.toggle('hidden', view !== viewName);
+                        element.classList.toggle('block', view === viewName);
+                    }
+                });
+                currentView = viewName;
+            }
+
+            // Demo navigation (replace with React Router in production)
+            document.addEventListener('click', function(e) {
+                const target = e.target.closest('[data-event]');
+                if (!target) return;
+
+                const event = target.getAttribute('data-event');
+                
+                switch(event) {
+                    case 'click:showUpload':
+                        showView('upload');
+                        break;
+                    case 'click:processUpload':
+                        // Show processing state, then summary
+                        document.getElementById('processing-state').classList.remove('hidden');
+                        setTimeout(() => {
+                            showView('summary');
+                        }, 3000);
+                        break;
+                    case 'click:startChat':
+                        showView('chat');
+                        break;
+                    case 'click:backToSummary':
+                        showView('summary');
+                        break;
+                    case 'click:uploadNewFile':
+                        showView('upload');
+                        break;
+                    case 'click:sendMessage':
+                        // Show typing indicator, simulate AI response
+                        document.getElementById('typing-indicator').classList.remove('hidden');
+                        setTimeout(() => {
+                            document.getElementById('typing-indicator').classList.add('hidden');
+                            // Add new message to chat (would be handled by React state)
+                        }, 2000);
+                        break;
+                }
+            });
+
+            // Auto-resize textarea
+            document.addEventListener('input', function(e) {
+                if (e.target.tagName === 'TEXTAREA') {
+                    e.target.style.height = 'auto';
+                    e.target.style.height = e.target.scrollHeight + 'px';
+                }
+            });
+
+            // File upload simulation
+            document.addEventListener('change', function(e) {
+                if (e.target.type === 'file') {
+                    const fileInfo = document.getElementById('file-info');
+                    if (fileInfo && e.target.files.length > 0) {
+                        fileInfo.classList.remove('hidden');
+                    }
+                }
+            });
+
+        })();
+    </script>
+
+</body>
+</html>
