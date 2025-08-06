@@ -6,6 +6,14 @@ This is an AI Study Buddy application that allows users to upload PDF documents,
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+
+**File Upload Fix (Latest)**
+- Fixed FormData handling in apiRequest function to properly support PDF uploads
+- Issue: Function was incorrectly JSON.stringify-ing FormData and setting wrong Content-Type
+- Solution: Added FormData detection to handle file uploads correctly
+- Date: Current session
+
 # System Architecture
 
 ## Frontend Architecture
