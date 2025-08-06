@@ -4,11 +4,11 @@ import multer from "multer";
 import { z } from "zod";
 import { storage } from "./storage";
 import { insertDocumentSchema, insertChatMessageSchema } from "@shared/schema";
-import OpenAI from "openai";
+import { GoogleGenAI } from "@google/genai";
 import pdfParse from "pdf-parse";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY || process.env.VITE_OPENAI_API_KEY || ""
+const genai = new GoogleGenAI({ 
+  apiKey: process.env.GEMINI_API_KEY || ""
 });
 
 // Configure multer for file uploads
@@ -86,13 +86,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       try {
         const summaryPrompt = `Please provide a comprehensive summary of the following document. Focus on key concepts, main ideas, and important points. Keep it detailed but concise:\n\n${content.substring(0, 8000)}...`;
         
-        const summaryResponse = await openai.chat.completions.create({
-          model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-          messages: [{ role: "user", content: summaryPrompt }],
-          max_tokens: 1000,
+        const summaryResponse = await genai.models.generateContent({
+          model: "gemini-2.5-flash",
+          contents: summaryPrompt,
         });
 
-        const summary = summaryResponse.choices[0].message.content;
+        const summary = summaryResponse.text || "Unable to generate summary";
 
         // Update document with analysis results
         const updatedDoc = await storage.updateDocument(document.id, {
@@ -185,13 +184,12 @@ Please answer the student's question based on the document content. Be helpful, 
 Student's question: ${message}`;
 
       try {
-        const aiResponse = await openai.chat.completions.create({
-          model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
-          messages: [{ role: "user", content: contextPrompt }],
-          max_tokens: 800,
+        const aiResponse = await genai.models.generateContent({
+          model: "gemini-2.5-flash",
+          contents: contextPrompt,
         });
 
-        const aiMessage = aiResponse.choices[0].message.content;
+        const aiMessage = aiResponse.text;
 
         // Save AI response
         const aiMessageData = insertChatMessageSchema.parse({
