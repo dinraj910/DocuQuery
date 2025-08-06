@@ -8,7 +8,7 @@ import { GoogleGenAI } from "@google/genai";
 import pdfParse from "pdf-parse";
 
 const genai = new GoogleGenAI({ 
-  apiKey: process.env.GEMINI_API_KEY || ""
+  apiKey: process.env.GEMINI_API_KEY || "AIzaSyAU1gjChEcjzJ2gv06MjOZxYCFn0VQvS1E"
 });
 
 // Configure multer for file uploads
