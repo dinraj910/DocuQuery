@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import Header from "@/components/header";
+import MarkdownRenderer from "@/components/markdown-renderer";
 import type { Document } from "@shared/schema";
 
 export default function Summary() {
@@ -148,9 +149,9 @@ export default function Summary() {
                 <h3 className="text-xl font-semibold text-gray-900">AI-Generated Summary</h3>
               </div>
               
-              <div className="prose max-w-none text-gray-700">
+              <div className="max-w-none text-gray-700">
                 {document.summary ? (
-                  <div className="whitespace-pre-line">{document.summary}</div>
+                  <MarkdownRenderer content={document.summary} className="text-gray-700" />
                 ) : (
                   <p className="text-gray-500 italic">Summary is being generated...</p>
                 )}

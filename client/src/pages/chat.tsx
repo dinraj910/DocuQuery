@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import MarkdownRenderer from "@/components/markdown-renderer";
 import type { Document, ChatMessage } from "@shared/schema";
 
 export default function Chat() {
@@ -187,8 +188,15 @@ export default function Chat() {
                     ? 'bg-indigo-600 text-white rounded-tr-none'
                     : 'bg-white text-gray-700 rounded-tl-none'
                 }`}>
-                  <div className="whitespace-pre-wrap">{message.content}</div>
-                  <div className={`text-xs mt-2 ${
+                  {message.role === 'user' ? (
+                    <div className="whitespace-pre-wrap">{message.content}</div>
+                  ) : (
+                    <MarkdownRenderer 
+                      content={message.content} 
+                      className="text-gray-700" 
+                    />
+                  )}
+                  <div className={`text-xs mt-3 ${
                     message.role === 'user' ? 'text-indigo-100' : 'text-gray-500'
                   }`}>
                     {formatTime(message.createdAt)}

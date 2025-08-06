@@ -84,7 +84,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Generate AI summary
       try {
-        const summaryPrompt = `Please provide a comprehensive summary of the following document. Focus on key concepts, main ideas, and important points. Keep it detailed but concise:\n\n${content.substring(0, 8000)}...`;
+        const summaryPrompt = `Please provide a comprehensive, well-structured summary of the following document using markdown formatting for better readability.
+
+Format your summary with:
+- ## Main Topic/Title at the top
+- ### Key Sections with subheadings  
+- **Bold** important terms and concepts
+- Bullet points (-) for main ideas
+- Tables using | symbols when comparing concepts
+- \`code formatting\` for technical terms
+
+Focus on key concepts, main ideas, and important points. Make it detailed but well-organized and easy to scan.
+
+Document content:
+${content.substring(0, 8000)}...`;
         
         const summaryResponse = await genai.models.generateContent({
           model: "gemini-2.5-flash",
@@ -171,15 +184,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const chatHistory = await storage.getChatMessages(documentId);
       
       // Prepare context for AI
-      const contextPrompt = `You are an AI study buddy helping a student understand their uploaded document. Here is the document content:
+      const contextPrompt = `You are an AI study buddy helping a student understand their uploaded document. Format your responses with clear structure using markdown formatting for better readability.
 
+Document Information:
 Title: ${document.originalName}
 Content: ${document.content.substring(0, 6000)}...
 
 Previous conversation:
 ${chatHistory.slice(-6).map(msg => `${msg.role}: ${msg.content}`).join('\n')}
 
-Please answer the student's question based on the document content. Be helpful, accurate, and educational.
+Instructions for response formatting:
+- Use ## for main headings, ### for subheadings
+- Create tables using | symbols when comparing concepts or listing information
+- Use bullet points (-) for lists
+- Use **bold** for important terms
+- Use \`code\` for technical terms or formulas
+- Organize information in clear, structured sections
+- When explaining concepts, create comparison tables where appropriate
+- Use numbered lists (1., 2., 3.) for steps or processes
+
+Please answer the student's question based on the document content. Be helpful, accurate, and educational. Format your response attractively with proper markdown structure.
 
 Student's question: ${message}`;
 
